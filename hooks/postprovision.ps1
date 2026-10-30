@@ -20,7 +20,6 @@ $clientId = az identity list -g $group --query "[?ends_with(name, '-workload')].
 $endpointNic = az network private-endpoint list -g $group --query '[0].networkInterfaces[0].id' -o tsv
 $endpointIp = az network nic show --ids $endpointNic --query 'ipConfigurations[0].privateIPAddress' -o tsv
 $dnsIp = az aks show -g $group -n $cluster --query networkProfile.dnsServiceIp -o tsv
-$monitorCidrs = az network list-service-tags --location $env:AZURE_LOCATION --query "values[?name=='AzureMonitor'].properties.addressPrefixes[]" -o tsv
 az aks get-credentials -g $group -n $cluster --overwrite-existing
 
 $replacements = @{
@@ -30,7 +29,6 @@ $replacements = @{
     '__SERVICEBUS_NAMESPACE__' = $namespace
     '__APPLICATION_IMAGE__' = $applicationImage
     '__APPLICATIONINSIGHTS_CONNECTION_STRING__' = $connectionString
-    '__AZURE_MONITOR_RULES__' = ($monitorCidrs | ForEach-Object { "    - ipBlock:`n        cidr: $_" }) -join "`n"
 }
 
 $rendered = Join-Path $root '.demo'
@@ -40,15 +38,11 @@ foreach ($file in 'namespace-serviceaccount.yaml', 'resource-claim-template.yaml
     foreach ($replacement in $replacements.GetEnumerator()) {
         $content = $content.Replace($replacement.Key, $replacement.Value)
     }
-    if ($file -eq 'demo-job.yaml') {
-        foreach ($scenario in 'success', 'wrong-auth') {
-            $content.Replace('__SCENARIO__', $scenario) | Set-Content (Join-Path $rendered "$scenario.yaml")
-        }
-    } else {
-        $path = Join-Path $rendered $file
-        $content | Set-Content $path
-        kubectl apply -f $path
+    $path = Join-Path $rendered $file
+    $content | Set-Content $path
+    if ($file -eq 'resource-claim-template.yaml') {
+        kubectl delete job dranet-demo dranet-success dranet-wrong-auth dranet-wrong-servicebus -n dranet-demo --ignore-not-found --wait=true
+        kubectl delete resourceclaimtemplate secondary-nic -n dranet-demo --ignore-not-found --wait=true
     }
+    kubectl apply -f $path
 }
-
-& (Join-Path $root 'scripts\Test-Demo.ps1')

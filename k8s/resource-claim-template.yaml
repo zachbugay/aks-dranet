@@ -12,3 +12,21 @@ spec:
           deviceClassName: standard-secondary-nic
           allocationMode: ExactCount
           count: 1
+      config:
+      - opaque:
+          driver: dra.net
+          parameters:
+            routes:
+            - destination: "10.40.3.0/24"
+              scope: 253
+              table: 20000
+            - destination: "0.0.0.0/0"
+              gateway: "10.40.3.1"
+              table: 20000
+            rules:
+            - priority: 10000
+              destination: "10.0.0.0/8"
+              table: 254
+            - priority: 10001
+              destination: "0.0.0.0/0"
+              table: 20000

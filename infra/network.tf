@@ -69,6 +69,72 @@ resource "azurerm_subnet_nat_gateway_association" "secondary" {
   nat_gateway_id = azurerm_nat_gateway.egress.id
 }
 
+resource "azurerm_route_table" "demo" {
+  for_each = toset(["aksworkers", "secondaryegress"])
+
+  name                = "rt-${local.prefix}-${each.key}"
+  location            = azurerm_resource_group.demo.location
+  resource_group_name = azurerm_resource_group.demo.name
+}
+
+resource "azurerm_route" "demo" {
+  for_each = {
+    PrivateServiceBus = {
+      subnet = "aksworkers", destination = "10.40.2.0/24", next_hop = "VnetLocal"
+    }
+    PublicEgress = {
+      subnet = "secondaryegress", destination = "0.0.0.0/0", next_hop = "Internet"
+    }
+  }
+
+  name                = each.key
+  resource_group_name = azurerm_resource_group.demo.name
+  route_table_name    = azurerm_route_table.demo[each.value.subnet].name
+  address_prefix      = each.value.destination
+  next_hop_type       = each.value.next_hop
+}
+
+resource "azurerm_subnet_route_table_association" "demo" {
+  for_each = azurerm_route_table.demo
+
+  subnet_id      = azurerm_subnet.workload[each.key].id
+  route_table_id = each.value.id
+}
+
+resource "azurerm_network_security_group" "primary" {
+  name                = "nsg-${local.prefix}-primary"
+  location            = azurerm_resource_group.demo.location
+  resource_group_name = azurerm_resource_group.demo.name
+}
+
+resource "azurerm_network_security_rule" "primary" {
+  for_each = {
+    AllowServiceBus = {
+      priority = 100, access = "Allow", protocol = "Tcp", port = "5671"
+    }
+    DenyOtherPrivateEndpointTraffic = {
+      priority = 110, access = "Deny", protocol = "*", port = "*"
+    }
+  }
+
+  name                        = each.key
+  resource_group_name         = azurerm_resource_group.demo.name
+  network_security_group_name = azurerm_network_security_group.primary.name
+  priority                    = each.value.priority
+  direction                   = "Outbound"
+  access                      = each.value.access
+  protocol                    = each.value.protocol
+  source_address_prefix       = "*"
+  source_port_range           = "*"
+  destination_address_prefix  = "10.40.2.0/24"
+  destination_port_range      = each.value.port
+}
+
+resource "azurerm_subnet_network_security_group_association" "primary" {
+  subnet_id                 = azurerm_subnet.workload["aksworkers"].id
+  network_security_group_id = azurerm_network_security_group.primary.id
+}
+
 resource "azurerm_network_security_group" "secondary" {
   name                = "nsg-${local.prefix}-secondary"
   location            = azurerm_resource_group.demo.location
@@ -80,6 +146,10 @@ resource "azurerm_network_security_rule" "secondary" {
     AllowEntra = {
       priority = 100, direction = "Outbound", access = "Allow"
       protocol = "Tcp", destination = "AzureActiveDirectory", port = "443"
+    }
+    AllowAzureMonitor = {
+      priority = 105, direction = "Outbound", access = "Allow"
+      protocol = "Tcp", destination = "AzureMonitor", port = "443"
     }
     DenyPrivateEndpoint = {
       priority = 110, direction = "Outbound", access = "Deny"

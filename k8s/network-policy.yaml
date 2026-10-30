@@ -30,8 +30,3 @@ spec:
     ports:
     - protocol: TCP
       port: 5671
-  - to:
-__AZURE_MONITOR_RULES__
-    ports:
-    - protocol: TCP
-      port: 443

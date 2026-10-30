@@ -1,0 +1,8 @@
+traces
+| where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
+| where message startswith "authentication:" or message startswith "messaging:"
+| project timestamp,
+          runId = tostring(customDimensions.runId),
+          host = tostring(customDimensions.host),
+          message
+| order by timestamp asc

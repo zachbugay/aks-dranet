@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: dranet-__SCENARIO__
+  name: dranet-demo
   namespace: dranet-demo
 spec:
   backoffLimit: 0
@@ -25,20 +25,10 @@ spec:
         env:
         - name: APPLICATIONINSIGHTS_CONNECTION_STRING
           value: "__APPLICATIONINSIGHTS_CONNECTION_STRING__"
-        - name: DEMO_SCENARIO
-          value: "__SCENARIO__"
         - name: SERVICEBUS_NAMESPACE
           value: "__SERVICEBUS_NAMESPACE__"
         - name: SERVICEBUS_QUEUE
           value: "messages"
-        - name: PRIVATE_ENDPOINT_IP
-          value: "__PRIVATE_ENDPOINT_IP__"
-        - name: SECONDARY_SUBNET_CIDR
-          value: "10.40.3.0/24"
-        - name: POD_IP
-          valueFrom:
-            fieldRef:
-              fieldPath: status.podIP
         resources:
           claims:
           - name: nic
