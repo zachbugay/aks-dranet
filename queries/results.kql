@@ -1,0 +1,12 @@
+traces
+| where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
+| where message startswith "DEMO_RESULT="
+| extend result = parse_json(tostring(customDimensions.result))
+| project timestamp,
+          runId = tostring(customDimensions.runId),
+          scenario = tostring(customDimensions.scenario),
+          passed = tobool(result.passed),
+          stage = tostring(result.stage),
+          category = tostring(result.category),
+          messageId = tostring(result.messageId)
+| order by timestamp desc

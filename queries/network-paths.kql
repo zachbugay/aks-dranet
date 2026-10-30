@@ -1,0 +1,24 @@
+let events = materialize(
+    traces
+    | where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
+    | extend runId = tostring(customDimensions.runId),
+             scenario = tostring(customDimensions.scenario),
+             event = parse_json(tostring(customDimensions["event"]))
+);
+let interfaces = events
+    | where tostring(event.stage) == "configuration"
+    | project runId,
+              primaryIp = tostring(event.primaryIp),
+              secondaryIp = tostring(event.secondaryIp);
+events
+| where tostring(event.stage) in ("authentication-connect", "messaging-connect")
+| join kind=inner interfaces on runId
+| extend source = tostring(event.source)
+| project timestamp, runId, scenario,
+          stage = tostring(event.stage),
+          host = tostring(event.host),
+          destination = tostring(event.remote),
+          source,
+          nic = case(source == secondaryIp, "secondary", source == primaryIp, "primary", "unknown"),
+          evidence = iff(tostring(event.stage) == "authentication-connect", "bound source; connection attempted", "established TCP connection")
+| order by timestamp asc

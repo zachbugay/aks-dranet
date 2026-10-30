@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: primary-egress
+  namespace: dranet-demo
+spec:
+  podSelector:
+    matchLabels:
+      app: dranet-demo
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    - ipBlock:
+        cidr: __DNS_IP__/32
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  - to:
+    - ipBlock:
+        cidr: __PRIVATE_ENDPOINT_IP__/32
+    ports:
+    - protocol: TCP
+      port: 5671
+  - to:
+__AZURE_MONITOR_RULES__
+    ports:
+    - protocol: TCP
+      port: 443

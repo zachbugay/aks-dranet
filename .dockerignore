@@ -1,0 +1,7 @@
+.git
+.demo
+.azure
+infra
+**/bin
+**/obj
+.vs

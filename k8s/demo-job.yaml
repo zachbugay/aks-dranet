@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dranet-__SCENARIO__
+  namespace: dranet-demo
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: dranet-demo
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: dranet-demo
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.azure.com/agentpool: multinic
+      resourceClaims:
+      - name: nic
+        resourceClaimTemplateName: secondary-nic
+      containers:
+      - name: application
+        image: __APPLICATION_IMAGE__
+        env:
+        - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+          value: "__APPLICATIONINSIGHTS_CONNECTION_STRING__"
+        - name: DEMO_SCENARIO
+          value: "__SCENARIO__"
+        - name: SERVICEBUS_NAMESPACE
+          value: "__SERVICEBUS_NAMESPACE__"
+        - name: SERVICEBUS_QUEUE
+          value: "messages"
+        - name: PRIVATE_ENDPOINT_IP
+          value: "__PRIVATE_ENDPOINT_IP__"
+        - name: SECONDARY_SUBNET_CIDR
+          value: "10.40.3.0/24"
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        resources:
+          claims:
+          - name: nic
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1654
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]

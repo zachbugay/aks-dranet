@@ -1,0 +1,14 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: secondary-nic
+  namespace: dranet-demo
+spec:
+  spec:
+    devices:
+      requests:
+      - name: nic
+        exactly:
+          deviceClassName: standard-secondary-nic
+          allocationMode: ExactCount
+          count: 1
