@@ -1,8 +1,15 @@
+// Run in Azure Portal > Application Insights > appi-<prefix> > Logs, scoped to that Application Insights resource.
 traces
 | where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
-| where message startswith "authentication:" or message startswith "messaging:"
+| where message startswith "authentication:"
+    or message startswith "messaging:"
+    or message startswith "public-ip:"
 | project timestamp,
           runId = tostring(customDimensions.runId),
+          traceId = operation_Id,
+          spanId = operation_ParentId,
           host = tostring(customDimensions.host),
-          message
+          publicIp = tostring(customDimensions.publicIp),
+          message,
+          severityLevel
 | order by timestamp asc

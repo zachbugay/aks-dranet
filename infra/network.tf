@@ -151,6 +151,10 @@ resource "azurerm_network_security_rule" "secondary" {
       priority = 105, direction = "Outbound", access = "Allow"
       protocol = "Tcp", destination = "AzureMonitor", port = "443"
     }
+    AllowPublicHttps = {
+      priority = 106, direction = "Outbound", access = "Allow"
+      protocol = "Tcp", destination = "Internet", port = "443"
+    }
     DenyPrivateEndpoint = {
       priority = 110, direction = "Outbound", access = "Deny"
       protocol = "*", destination = "10.40.2.0/24", port = "*"

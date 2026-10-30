@@ -1,0 +1,13 @@
+// Run in Azure Portal > Application Insights > appi-<prefix> > Logs, scoped to that Application Insights resource.
+union requests, dependencies
+| where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
+| where name in ("dranet-demo", "servicebus.send", "public-ip.get")
+| project timestamp,
+          traceId = operation_Id,
+          spanId = id,
+          parentSpanId = operation_ParentId,
+          name,
+          duration,
+          success,
+          publicIp = tostring(customDimensions.publicIp)
+| order by timestamp desc

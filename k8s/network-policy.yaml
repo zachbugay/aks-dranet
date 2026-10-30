@@ -2,31 +2,33 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: primary-egress
-  namespace: dranet-demo
+  namespace: dranet-demo          # Applies within this namespace.
 spec:
   podSelector:
     matchLabels:
-      app: dranet-demo
+      app: dranet-demo            # Applies only to pods with this label.
   policyTypes:
-  - Egress
+  - Egress                       # Restricts outbound traffic, not inbound.
   egress:
+  # Allow DNS lookups.
   - to:
     - namespaceSelector:
         matchLabels:
-          kubernetes.io/metadata.name: kube-system
+          kubernetes.io/metadata.name: kube-system  # Destination namespace.
       podSelector:
         matchLabels:
-          k8s-app: kube-dns
+          k8s-app: kube-dns       # Only DNS pods in that namespace.
     - ipBlock:
-        cidr: __DNS_IP__/32
+        cidr: __DNS_IP__/32       # Alternatively, this single DNS server IP.
     ports:
     - protocol: UDP
-      port: 53
+      port: 53                   # Allow UDP DNS to either destination above.
     - protocol: TCP
-      port: 53
+      port: 53                   # Allow TCP DNS to either destination above.
+  # Allow Service Bus messaging.
   - to:
     - ipBlock:
-        cidr: __PRIVATE_ENDPOINT_IP__/32
+        cidr: __PRIVATE_ENDPOINT_IP__/32  # Only the Service Bus private endpoint IP.
     ports:
     - protocol: TCP
-      port: 5671
+      port: 5671                 # Only encrypted Service Bus messaging.

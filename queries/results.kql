@@ -1,8 +1,13 @@
+// Run in Azure Portal > Application Insights > appi-<prefix> > Logs, scoped to that Application Insights resource.
 traces
 | where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
 | where message startswith "DEMO_RESULT "
-| project timestamp,
-          runId = tostring(customDimensions.runId),
-          result = message,
-          severityLevel
+    or message startswith "messaging:"
+    or message startswith "public-ip:"
+| summarize timestamp = max(timestamp),
+            result = take_anyif(message, message startswith "DEMO_RESULT "),
+            publicIp = take_anyif(tostring(customDimensions.publicIp), isnotempty(customDimensions.publicIp)),
+            severityLevel = max(severityLevel)
+    by runId = tostring(customDimensions.runId), traceId = operation_Id
+| where isnotempty(result)
 | order by timestamp desc

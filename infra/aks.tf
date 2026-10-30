@@ -54,7 +54,7 @@ resource "azurerm_kubernetes_cluster" "demo" {
   ]
 
   lifecycle {
-    ignore_changes = [default_node_pool[0].upgrade_settings]
+    ignore_changes = [default_node_pool[0].upgrade_settings, microsoft_defender]
   }
 }
 

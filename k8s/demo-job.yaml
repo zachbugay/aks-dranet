@@ -5,7 +5,6 @@ metadata:
   namespace: dranet-demo
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 300
   template:
     metadata:
       labels:
