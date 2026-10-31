@@ -6,7 +6,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $group = azd env get-value resource_group_name
 $cluster = azd env get-value cluster_name
 $namespace = azd env get-value servicebus_namespace
-$connectionString = azd env get-value APPLICATIONINSIGHTS_CONNECTION_STRING
+$connectionString = azd env get-value applicationinsights_connection_string
+
 az account set --subscription $env:AZURE_SUBSCRIPTION_ID
 
 $registry = az acr list -g $group --query '[0].name' -o tsv
@@ -40,9 +41,9 @@ foreach ($file in 'namespace-serviceaccount.yaml', 'resource-claim-template.yaml
     }
     $path = Join-Path $rendered $file
     $content | Set-Content $path
-    if ($file -eq 'resource-claim-template.yaml') {
-        kubectl delete job dranet-demo dranet-success dranet-wrong-auth dranet-wrong-servicebus -n dranet-demo --ignore-not-found --wait=true
-        kubectl delete resourceclaimtemplate secondary-nic -n dranet-demo --ignore-not-found --wait=true
-    }
+    # if ($file -eq 'resource-claim-template.yaml') {
+    #     kubectl delete job dranet-demo dranet-success dranet-wrong-auth dranet-wrong-servicebus -n dranet-demo --ignore-not-found --wait=true
+    #     kubectl delete resourceclaimtemplate secondary-nic -n dranet-demo --ignore-not-found --wait=true
+    # }
     kubectl apply -f $path
 }

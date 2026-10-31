@@ -14,10 +14,6 @@ terraform {
       source  = "hashicorp/http"
       version = "~> 3.6.3"
     }
-    # kubectl = {
-    #   source  = "alekc/kubectl"
-    #   version = "~> 2.4.1"
-    # }
     local = {
       source  = "hashicorp/local"
       version = "~> 2.9.1"

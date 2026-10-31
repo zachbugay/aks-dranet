@@ -3,7 +3,7 @@ output "resource_group_name" {
 }
 
 output "cluster_name" {
-  value = azurerm_kubernetes_cluster.demo.name
+  value = azurerm_kubernetes_cluster.this.name
 }
 
 output "servicebus_namespace" {
@@ -14,7 +14,7 @@ output "application_insights_name" {
   value = azurerm_application_insights.demo.name
 }
 
-output "APPLICATIONINSIGHTS_CONNECTION_STRING" {
+output "applicationinsights_connection_string" {
   value     = azurerm_application_insights.demo.connection_string
   sensitive = true
 }

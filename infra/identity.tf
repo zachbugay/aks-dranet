@@ -51,6 +51,6 @@ resource "azurerm_federated_identity_credential" "workload" {
   name                      = "dranet-demo"
   user_assigned_identity_id = azurerm_user_assigned_identity.demo["workload"].id
   audience                  = ["api://AzureADTokenExchange"]
-  issuer                    = azurerm_kubernetes_cluster.demo.oidc_issuer_url
+  issuer                    = azurerm_kubernetes_cluster.this.oidc_issuer_url
   subject                   = "system:serviceaccount:dranet-demo:dranet-demo"
 }
