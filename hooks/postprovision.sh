@@ -12,16 +12,18 @@ _require_env() {
 }
 
 _require_env AKS_RESOURCE_GROUP "${AKS_RESOURCE_GROUP:-}"
-_require_env AZURE_AKS_CLUSTER_NAME "${AZURE_AKS_CLUSTER_NAME:-}"
-_require_env APPLICATION_IMAGE "${APPLICATION_IMAGE:-}"
-_require_env APPLICATION_INSIGHTS_CONNECTION_STRING "${APPLICATION_INSIGHTS_CONNECTION_STRING:-}"
-_require_env SERVICEBUS_NAMESPACE "${SERVICEBUS_NAMESPACE:-}"
-_require_env WORKLOAD_CLIENT_ID "${WORKLOAD_CLIENT_ID:-}"
-_require_env DNS_IP "${DNS_IP:-}"
-_require_env PRIVATE_ENDPOINT_IP "${PRIVATE_ENDPOINT_IP:-}"
+_require_env AKS_CLUSTER_NAME "${AKS_CLUSTER_NAME:-}"
+_require_env AKS_DNS_IP "${AKS_DNS_IP:-}"
+_require_env ACR_NAME "${ACR_NAME:-}"
+_require_env ACR_LOGIN_SERVER "${ACR_LOGIN_SERVER:-}"
+_require_env APPLICATIONINSIGHTS_CONNECTION_STRING "${APPLICATIONINSIGHTS_CONNECTION_STRING:-}"
+_require_env DEPLOYMENT_TOKEN "${DEPLOYMENT_TOKEN:-}"
 _require_env GITHUB_USERNAME "${GITHUB_USERNAME:-}"
 _require_env GITHUB_REPO_NAME "${GITHUB_REPO_NAME:-}"
 _require_env GITHUB_TOKEN "${GITHUB_TOKEN:-}"
+_require_env SERVICEBUS_NAMESPACE "${SERVICEBUS_NAMESPACE:-}"
+_require_env SERVICEBUS_PRIVATE_ENDPOINT_IP "${SERVICEBUS_PRIVATE_ENDPOINT_IP:-}"
+_require_env WORKLOAD_CLIENT_ID "${WORKLOAD_CLIENT_ID:-}"
 
 if [ "$missing" -ne 0 ]; then
   echo "Set them with: azd env set <NAME> <value>" >&2
@@ -30,31 +32,38 @@ if [ "$missing" -ne 0 ]; then
   exit 1
 fi
 
+az acr build --registry "$ACR_NAME" \
+  --image "dranet-demo:${DEPLOYMENT_TOKEN}" \
+  --target application \
+  --file './src/DranetDemo/Dockerfile' .
+
+APPLICATION_IMAGE="${ACR_LOGIN_SERVER}/dranet-demo:${DEPLOYMENT_TOKEN}"
+
 az aks get-credentials \
   --resource-group "$AKS_RESOURCE_GROUP" \
-  --name "$AZURE_AKS_CLUSTER_NAME" \
+  --name "$AKS_CLUSTER_NAME" \
   --overwrite-existing
 
-kubectl -n flux-system create configmap demo-vars \
+if kubectl get gitrepository flux-system -n flux-system >/dev/null 2>&1; then
+  echo "Flux is already bootstrapped on '$AKS_CLUSTER_NAME'; skipping bootstrap."
+  echo "Applying config map..."
+  kubectl -n flux-system create configmap demo-vars \
   --from-literal="APPLICATION_IMAGE=$APPLICATION_IMAGE" \
-  --from-literal="APPLICATION_INSIGHTS_CONNECTION_STRING=$APPLICATION_INSIGHTS_CONNECTION_STRING" \
+  --from-literal="APPLICATIONINSIGHTS_CONNECTION_STRING=$APPLICATIONINSIGHTS_CONNECTION_STRING" \
   --from-literal="SERVICEBUS_NAMESPACE=$SERVICEBUS_NAMESPACE" \
   --from-literal="WORKLOAD_CLIENT_ID=$WORKLOAD_CLIENT_ID" \
-  --from-literal="DNS_IP=$DNS_IP" \
-  --from-literal="PRIVATE_ENDPOINT_IP=$PRIVATE_ENDPOINT_IP" \
+  --from-literal="DNS_IP=$AKS_DNS_IP" \
+  --from-literal="PRIVATE_ENDPOINT_IP=$SERVICEBUS_PRIVATE_ENDPOINT_IP" \
   --dry-run=client -o yaml > .demo/demo-vars.yaml
 
 kubectl apply -f .demo/demo-vars.yaml
-
-if kubectl get gitrepository flux-system -n flux-system >/dev/null 2>&1; then
-  echo "Flux is already bootstrapped on '$AZURE_AKS_CLUSTER_NAME'; skipping bootstrap."
   exit 0
 fi
 
-echo "Bootstrapping Flux on '$AZURE_AKS_CLUSTER_NAME'..."
+echo "Bootstrapping Flux on '$AKS_CLUSTER_NAME'..."
 flux bootstrap github \
   --components-extra=source-watcher \
-  --context="$AZURE_AKS_CLUSTER_NAME" \
+  --context="$AKS_CLUSTER_NAME" \
   --owner="$GITHUB_USERNAME" \
   --repository="$GITHUB_REPO_NAME" \
   --branch=main \

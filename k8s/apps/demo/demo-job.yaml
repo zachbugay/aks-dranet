@@ -23,7 +23,7 @@ spec:
         image: "${APPLICATION_IMAGE}"
         env:
         - name: APPLICATIONINSIGHTS_CONNECTION_STRING
-          value: "${APPLICATION_INSIGHTS_CONNECTION_STRING}"
+          value: "${APPLICATIONINSIGHTS_CONNECTION_STRING}"
         - name: SERVICEBUS_NAMESPACE
           value: "${SERVICEBUS_NAMESPACE}"
         - name: SERVICEBUS_QUEUE

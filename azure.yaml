@@ -8,3 +8,11 @@ hooks:
   postprovision:
     shell: sh
     run: ./hooks/postprovision.sh
+# services:
+#   app:
+#     host: aks
+#     language: docker
+#     project: ./src/DranetDemo
+#     docker:
+#       path: ./Dockerfile
+#       context .
