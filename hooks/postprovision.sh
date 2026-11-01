@@ -57,6 +57,8 @@ if kubectl get gitrepository flux-system -n flux-system >/dev/null 2>&1; then
   --dry-run=client -o yaml > .demo/demo-vars.yaml
   
   kubectl apply -f .demo/demo-vars.yaml
+
+  echo "Done!"
   exit 0
 fi
 
