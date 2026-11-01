@@ -13,7 +13,7 @@ spec:
     name: flux-system
   path: ./k8s/apps
   prune: true
-  wait: true
+  # wait: true
   postBuild:
     substituteFrom:
     - kind: ConfigMap

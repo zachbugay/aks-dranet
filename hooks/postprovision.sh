@@ -32,10 +32,10 @@ if [ "$missing" -ne 0 ]; then
   exit 1
 fi
 
-az acr build --registry "$ACR_NAME" \
-  --image "dranet-demo:${DEPLOYMENT_TOKEN}" \
-  --target application \
-  --file './src/DranetDemo/Dockerfile' .
+# az acr build --registry "$ACR_NAME" \
+#   --image "dranet-demo:${DEPLOYMENT_TOKEN}" \
+#   --target application \
+#   --file './src/DranetDemo/Dockerfile' .
 
 APPLICATION_IMAGE="${ACR_LOGIN_SERVER}/dranet-demo:${DEPLOYMENT_TOKEN}"
 
@@ -48,15 +48,15 @@ if kubectl get gitrepository flux-system -n flux-system >/dev/null 2>&1; then
   echo "Flux is already bootstrapped on '$AKS_CLUSTER_NAME'; skipping bootstrap."
   echo "Applying config map..."
   kubectl -n flux-system create configmap demo-vars \
+  --from-literal="AKS_DNS_IP=$AKS_DNS_IP" \
   --from-literal="APPLICATION_IMAGE=$APPLICATION_IMAGE" \
   --from-literal="APPLICATIONINSIGHTS_CONNECTION_STRING=$APPLICATIONINSIGHTS_CONNECTION_STRING" \
+  --from-literal="SERVICEBUS_PRIVATE_ENDPOINT_IP=$SERVICEBUS_PRIVATE_ENDPOINT_IP" \
   --from-literal="SERVICEBUS_NAMESPACE=$SERVICEBUS_NAMESPACE" \
   --from-literal="WORKLOAD_CLIENT_ID=$WORKLOAD_CLIENT_ID" \
-  --from-literal="DNS_IP=$AKS_DNS_IP" \
-  --from-literal="PRIVATE_ENDPOINT_IP=$SERVICEBUS_PRIVATE_ENDPOINT_IP" \
   --dry-run=client -o yaml > .demo/demo-vars.yaml
-
-kubectl apply -f .demo/demo-vars.yaml
+  
+  kubectl apply -f .demo/demo-vars.yaml
   exit 0
 fi
 
