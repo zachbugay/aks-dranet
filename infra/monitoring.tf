@@ -34,9 +34,10 @@ resource "azurerm_monitor_diagnostic_setting" "servicebus" {
   }
 }
 
-data "azurerm_network_watcher" "regional" {
-  name                = "NetworkWatcher_${azurerm_resource_group.demo.location}"
-  resource_group_name = "NetworkWatcherRG"
+resource "azurerm_network_watcher" "regional" {
+  name                = "nw-${local.prefix}-${azurerm_resource_group.demo.location}"
+  location            = azurerm_resource_group.demo.location
+  resource_group_name = "rg-dragmzr-dranet"
 }
 
 resource "azurerm_storage_account" "flow_logs" {
@@ -65,8 +66,8 @@ resource "azurerm_network_watcher_flow_log" "vnet" {
   }
 
   name                 = "fl-${local.prefix}-${each.key}"
-  network_watcher_name = data.azurerm_network_watcher.regional.name
-  resource_group_name  = data.azurerm_network_watcher.regional.resource_group_name
+  network_watcher_name = azurerm_network_watcher.regional.name
+  resource_group_name  = azurerm_network_watcher.regional.resource_group_name
   location             = azurerm_resource_group.demo.location
   target_resource_id   = each.value
   storage_account_id   = azurerm_storage_account.flow_logs.id

@@ -20,12 +20,12 @@ spec:
         resourceClaimTemplateName: secondary-nic
       containers:
       - name: application
-        image: __APPLICATION_IMAGE__
+        image: "${APPLICATION_IMAGE}"
         env:
         - name: APPLICATIONINSIGHTS_CONNECTION_STRING
-          value: "__APPLICATIONINSIGHTS_CONNECTION_STRING__"
+          value: "${APPLICATION_INSIGHTS_CONNECTION_STRING}"
         - name: SERVICEBUS_NAMESPACE
-          value: "__SERVICEBUS_NAMESPACE__"
+          value: "${SERVICEBUS_NAMESPACE}"
         - name: SERVICEBUS_QUEUE
           value: "messages"
         resources:

@@ -22,7 +22,7 @@ data "http" "current_ip" {
 }
 
 resource "random_string" "deployment" {
-  length  = 4
+  length  = 6
   special = false
   upper   = false
 }

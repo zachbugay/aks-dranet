@@ -15,6 +15,7 @@ spec:
       config:
       - opaque:
           driver: dra.net
+          # https://dranet.sigs.k8s.io/docs/user/interface-configuration#example-customizing-a-network-interface-and-routes
           parameters:
             routes:
             - destination: "10.40.3.0/24"
@@ -24,9 +25,11 @@ spec:
               gateway: "10.40.3.1"
               table: 20000
             rules:
+            # The demo's private, cluster, and DNS addresses are all in 10.0.0.0/8.
             - priority: 10000
               destination: "10.0.0.0/8"
               table: 254
+            # Public destinations use the claimed secondary NIC.
             - priority: 10001
               destination: "0.0.0.0/0"
               table: 20000

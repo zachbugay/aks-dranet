@@ -32,7 +32,10 @@ resource "azurerm_kubernetes_cluster" "this" {
   }
 
   api_server_access_profile {
-    authorized_ip_ranges = ["${trimspace(data.http.current_ip.response_body)}/32"]
+    authorized_ip_ranges = [
+      "${trimspace(data.http.current_ip.response_body)}/32",
+      "${azurerm_public_ip.firewall.ip_address}/32",
+    ]
   }
 
   network_profile {
@@ -43,7 +46,7 @@ resource "azurerm_kubernetes_cluster" "this" {
     pod_cidr            = "10.244.0.0/16"
     service_cidr        = "10.60.0.0/16"
     dns_service_ip      = "10.60.0.10"
-    outbound_type       = "loadBalancer"
+    outbound_type       = "userDefinedRouting"
     load_balancer_sku   = "standard"
   }
 
@@ -51,6 +54,7 @@ resource "azurerm_kubernetes_cluster" "this" {
     azurerm_role_assignment.network,
     azurerm_role_assignment.kubelet_operator,
     azurerm_role_assignment.image_pull,
+    azurerm_subnet_route_table_association.demo,
   ]
 
   lifecycle {
@@ -108,8 +112,7 @@ resource "azapi_resource" "multinic" {
   ]
 
   depends_on = [
-    azurerm_nat_gateway_public_ip_association.egress,
-    azurerm_subnet_nat_gateway_association.secondary,
+    azurerm_subnet_route_table_association.demo,
     azurerm_subnet_network_security_group_association.secondary,
     azurerm_network_security_rule.secondary,
   ]

@@ -6,15 +6,6 @@ resource "azurerm_user_assigned_identity" "demo" {
   resource_group_name = azurerm_resource_group.demo.name
 }
 
-resource "azurerm_container_registry" "demo" {
-  name                 = "${local.prefix}dranetacr"
-  location             = azurerm_resource_group.demo.location
-  resource_group_name  = azurerm_resource_group.demo.name
-  sku                  = "Basic"
-  admin_enabled        = false
-  role_assignment_mode = "LegacyRegistryPermissions"
-}
-
 resource "azurerm_role_assignment" "network" {
   scope                            = azurerm_virtual_network.workload.id
   role_definition_name             = "Network Contributor"
@@ -45,6 +36,12 @@ resource "azurerm_role_assignment" "servicebus" {
   principal_id                     = azurerm_user_assigned_identity.demo["workload"].principal_id
   principal_type                   = "ServicePrincipal"
   skip_service_principal_aad_check = true
+}
+
+resource "azurerm_role_assignment" "servicebus_owner" {
+  scope                = azurerm_servicebus_namespace.demo.id
+  role_definition_name = "Azure Service Bus Data Owner"
+  principal_id         = data.azurerm_client_config.current.object_id
 }
 
 resource "azurerm_federated_identity_credential" "workload" {

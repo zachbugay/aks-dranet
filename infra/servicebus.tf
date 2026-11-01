@@ -5,13 +5,14 @@ resource "azurerm_servicebus_namespace" "demo" {
   sku                           = "Premium"
   capacity                      = 1
   premium_messaging_partitions  = 1
-  public_network_access_enabled = false
+  public_network_access_enabled = true
   local_auth_enabled            = false
   minimum_tls_version           = "1.2"
 
   network_rule_set {
-    default_action                = "Allow"
-    public_network_access_enabled = false
+    default_action                = "Deny"
+    public_network_access_enabled = true
+    ip_rules                      = ["${trimspace(data.http.current_ip.response_body)}/32"]
     trusted_services_allowed      = false
   }
 }

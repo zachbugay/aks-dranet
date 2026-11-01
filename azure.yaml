@@ -6,5 +6,5 @@ infra:
   module: main
 hooks:
   postprovision:
-    shell: pwsh
-    run: .\hooks\postprovision.ps1
+    shell: sh
+    run: ./hooks/postprovision.sh

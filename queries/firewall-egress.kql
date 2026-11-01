@@ -1,0 +1,9 @@
+// Run in Azure Portal > Azure Firewall > fw-<prefix> > Logs, scoped to that firewall.
+// Shows the secondary NIC's pre-NAT source for HTTPS, including authentication and telemetry.
+// Use results.kql for the public IP returned by api.ipify.org.
+AZFWNetworkRule
+| where TimeGenerated > ago(1h)
+| where ipv4_is_in_range(SourceIp, "10.40.3.0/24")
+| where Protocol == "TCP" and DestinationPort == 443
+| project TimeGenerated, SourceIp, SourcePort, DestinationIp, DestinationPort, Action, Rule
+| order by TimeGenerated desc
