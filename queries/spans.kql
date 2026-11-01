@@ -1,4 +1,5 @@
-// Run in Azure Portal > Application Insights > appi-<prefix> > Logs, scoped to that Application Insights resource.
+// Replace workspace-customId with the Log Analytics workspace GUID. The CLI query uses workspace table names.
+// az monitor log-analytics query -w workspace-customId --analytics-query "union AppRequests, AppDependencies | where TimeGenerated > ago(1h) and AppRoleName == 'dranet-demo' | where Name in ('dranet-demo', 'servicebus.send', 'public-ip.get') | project timestamp = TimeGenerated, traceId = OperationId, spanId = Id, parentSpanId = ParentId, name = Name, duration = DurationMs * 1ms, success = Success, publicIp = tostring(Properties.publicIp) | order by timestamp desc" -t PT1H
 union requests, dependencies
 | where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
 | where name in ("dranet-demo", "servicebus.send", "public-ip.get")

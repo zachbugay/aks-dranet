@@ -1,4 +1,6 @@
-// Run in Azure Portal > Application Insights > appi-<prefix> > Logs, scoped to that Application Insights resource.
+// Replace workspace-customId with the Log Analytics workspace GUID. The CLI query uses workspace table names.
+// az monitor log-analytics query -w workspace-customId --analytics-query 
+    "AppTraces | where TimeGenerated > ago(1h) and AppRoleName == 'dranet-demo' | where Message startswith 'authentication:' or Message startswith 'messaging:' or Message startswith 'public-ip:' | project timestamp = TimeGenerated, runId = tostring(Properties.runId), traceId = OperationId, spanId = ParentId, host = tostring(Properties.host), publicIp = tostring(Properties.publicIp), message = Message, severityLevel = SeverityLevel | order by timestamp asc" -t PT1H
 traces
 | where timestamp > ago(1h) and cloud_RoleName == "dranet-demo"
 | where message startswith "authentication:"
